@@ -1,24 +1,37 @@
-# BeerChat (Meetup-at-Venue)
+# BeerChat
 
-[Portfolio case study](https://mbaizhakyp.com/beerchat/) · [Source](docs/portfolio/index.html) · [Local ranking benchmark](docs/portfolio/rank.mjs)
+BeerChat helps people at the same venue find a conversation starter. Guests choose whether to appear on the venue list. Two people can message each other only once both express interest.
 
-> Real-time, location-aware social presence app for spontaneous in-person meetups at local venues.
+[Try the web app](https://arcce9.github.io/BeerChat/) · [Demo accounts](#demo-accounts-and-sample-data) · [Narrated walkthrough](https://github.com/Arcce9/BeerChat/releases/download/v1.0/BeerChat-demo.mp4) · [Portfolio case study](https://mbaizhakyp.com/beerchat/)
 
-**v1.0 (Milestone 3): deployed.** 🎬 [Video walkthrough (1 min 32 s, narrated)](https://github.com/Arcce9/BeerChat/releases/download/v1.0/BeerChat-demo.mp4) · Live web app: **https://arcce9.github.io/BeerChat/** (sign in with a demo account below; the web build uses the venue list instead of the map). Every push to `main` is tested and deployed automatically, and `docker compose up --build` runs the app locally. The iOS app runs from the same code in Expo Go. Core loop: sign up → profile → pin a venue → check in → discover people (ranked by shared interests) → mutual "open to meet" → 1-on-1 chat that expires after 6 hours. Changes: [CHANGELOG.md](CHANGELOG.md).
+## From check-in to chat
 
----
+| 1. Discover | 2. Match | 3. Say hello |
+| --- | --- | --- |
+| ![People at the venue ranked by shared interests](docs/portfolio/04-people-ranked.png) | ![Alex and Sam both agree to meet](docs/portfolio/05-match.png) | ![Temporary conversation showing when it expires](docs/portfolio/06-chat.png) |
+| Look for a shared interest. | Both guests opt in. | Arrange a meeting before the chat expires. |
 
-## Executive Summary
-Going out to local bars and social spots often leaves people feeling disconnected despite being surrounded by crowds. Existing social platforms focus on pre-planned events or long-distance matching rather than spontaneous, real-time local connections. **BeerChat** solves this by providing a privacy-focused, venue-level presence and double opt-in matching platform. Users select a venue they plan to visit, see who else is present and open to chatting, and mutually connect via short-lived, ephemeral text chats to find each other in person safely.
+**Try it with two sessions.** Use Alex and Sam from the demo accounts. Check both in visibly at Houndstooth Sports Bar. Have Alex express interest first and check that a one-sided request leaves chat locked. Reciprocate as Sam, then send a message and check the expiry time on both screens.
 
----
+```mermaid
+flowchart TD
+    A[Choose a venue on the iOS map or web list] --> B[Check in visibly]
+    B --> C[Rank people by shared interests]
+    C --> D{Both opt in?}
+    D -->|No| E[No chat access]
+    D -->|Yes| F[Match and open chat]
+    F -->|Either person withdraws| G[Remove match and messages]
+    F -->|Six hours after matching| G
+```
+
+Check-ins are self-reported. The app shares venue presence without continuously tracking guests. The six-hour clock starts when the match forms, even if nobody sends a message.
 
 ## Tech Stack & Architecture
 
 - **Frontend:** React Native, Expo SDK 57, TypeScript, expo-router, `react-native-maps` (Apple Maps)
 - **Backend & Database:** Supabase (PostgreSQL, Auth, Row Level Security, Realtime WebSocket engine)
 - **Testing:** Jest + React Native Testing Library (unit/component), Jest against live Supabase (integration), Maestro (end-to-end UI), GitHub Actions (CI)
-- **Planned for Milestone 3 (deployment):** Node.js + Socket.io presence server; OpenAI embeddings + `pgvector` ranking (BC-08 currently ranks by exact shared interests)
+- **Discovery:** Supabase Realtime handles presence. The [ranking benchmark](docs/portfolio/rank.mjs) exercises exact interest overlap. See the [case study source](docs/portfolio/index.html) and [changelog](CHANGELOG.md).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (system context) and [docs/DESIGN-M1.md](docs/DESIGN-M1.md) (Milestone 1 design: analysis model, module boundaries, API contract, design patterns).
 
